@@ -1,0 +1,167 @@
+'use client';
+
+import React, { useState, useEffect, useRef } from 'react';
+
+interface SubProblem {
+  a: number;
+  b: number;
+  emoji: string;
+  label: string;
+}
+
+const subtractionProblems: SubProblem[] = [
+  { a: 5, b: 2, emoji: '🌟', label: 'Stars' },
+  { a: 7, b: 3, emoji: '🚀', label: 'Rockets' },
+  { a: 6, b: 4, emoji: '🪐', label: 'Planets' },
+  { a: 8, b: 5, emoji: '⭐', label: 'Stars' },
+  { a: 10, b: 3, emoji: '🌙', label: 'Moons' },
+  { a: 9, b: 6, emoji: '🛸', label: 'UFOs' },
+];
+
+export default function SubtractionSection() {
+  const [answers, setAnswers] = useState<{ [key: number]: boolean | null }>({});
+  const [inputs, setInputs] = useState<{ [key: number]: string }>({});
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('revealed');
+          }
+        });
+      },
+      { threshold: 0.05 }
+    );
+    const elements = sectionRef.current?.querySelectorAll('.reveal-up, .reveal-scale');
+    elements?.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  const checkAnswer = (index: number, problem: SubProblem) => {
+    const userAnswer = parseInt(inputs[index] || '');
+    const correct = problem.a - problem.b;
+    setAnswers((prev) => ({ ...prev,[index]: userAnswer === correct }));
+  };
+
+  const resetProblem = (index: number) => {
+    setAnswers((prev) => ({ ...prev, [index]: null }));
+    setInputs((prev) => ({ ...prev, [index]: '' }));
+  };
+
+  return (
+    <section id="subtraction" ref={sectionRef} className="relative py-12 sm:py-16 px-4 sm:px-6 pb-24">
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute bottom-0 left-0 w-72 h-72 blob-math opacity-15" />
+      </div>
+
+      <div className="max-w-7xl mx-auto relative z-10">
+        {/* Header */}
+        <div className="text-center mb-10 reveal-up">
+          <div className="inline-flex items-center gap-2 bg-math/10 border border-math/30 rounded-full px-4 py-2 mb-4">
+            <span className="text-math">➖</span>
+            <span className="text-math text-xs font-bold uppercase tracking-widest">الطرح · Subtraction</span>
+          </div>
+          <h2 className="text-section-lg font-extrabold text-gradient-math mb-3">
+            Subtraction in Space!
+          </h2>
+          <p className="text-muted-foreground text-base">
+            Some objects flew away! How many are left? · طارت بعض الأشياء! كم تبقى؟ 🚀
+          </p>
+        </div>
+
+        {/* Problem cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          {subtractionProblems.map((problem, index) => (
+            <div
+              key={index}
+              className={`reveal-scale stagger-${Math.min((index % 3) + 1, 5)} glass-card rounded-3xl border ${
+                answers[index] === true
+                  ? 'border-science/50 glow-science'
+                  : answers[index] === false
+                  ? 'border-arabic/50' :'border-math/30'
+              } p-6 transition-all duration-300`}
+            >
+              {/* Visual: full group then crossed out */}
+              <div className="flex flex-col items-center gap-3 mb-6">
+                <div className="flex flex-wrap gap-1 justify-center max-w-[200px]">
+                  {Array.from({ length: problem.a }).map((_, i) => (
+                    <span
+                      key={i}
+                      className={`text-xl sm:text-2xl transition-all duration-300 ${i >= problem.a - problem.b ? 'opacity-20 line-through' : ''}`}
+                    >
+                      {problem.emoji}
+                    </span>
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {problem.b} flew away! · طارت {problem.b}
+                </p>
+              </div>
+
+              {/* Equation */}
+              <div className="text-center text-xl sm:text-2xl font-extrabold text-foreground mb-4">
+                <span className="text-math">{problem.a}</span>
+                <span className="text-foreground mx-2">−</span>
+                <span className="text-math">{problem.b}</span>
+                <span className="text-foreground mx-2">=</span>
+                <span className="text-muted-foreground">?</span>
+              </div>
+
+              <p className="text-center text-xs text-muted-foreground mb-4 font-medium">
+                {problem.label} · {problem.emoji}
+              </p>
+
+              {/* Answer input */}
+              {answers[index] === null || answers[index] === undefined ? (
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min="0"
+                    max="20"
+                    value={inputs[index] || ''}
+                    onChange={(e) =>
+                      setInputs((prev) => ({ ...prev, [index]: e.target.value }))
+                    }
+                    placeholder="?"
+                    className="flex-1 bg-secondary/60 border border-math/30 text-foreground text-center text-xl font-extrabold rounded-xl px-3 py-3 focus:outline-none focus:border-math focus:ring-2 focus:ring-math/30"
+                  />
+                  <button
+                    onClick={() => checkAnswer(index, problem)}
+                    className="bg-math hover:opacity-90 text-accent-foreground px-4 py-3 rounded-xl font-extrabold text-sm transition-all hover:scale-105"
+                  >
+                    ✓ Check
+                  </button>
+                </div>
+              ) : (
+                <div className="text-center">
+                  {answers[index] === true ? (
+                    <div className="animate-[bounceIn_0.5s_ease-out]">
+                      <div className="text-3xl mb-2">🎉⭐🎉</div>
+                      <p className="text-science font-extrabold text-lg">Correct! · صحيح!</p>
+                      <p className="text-muted-foreground text-sm">
+                        {problem.a} − {problem.b} = {problem.a - problem.b}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="animate-[bounceIn_0.5s_ease-out]">
+                      <div className="text-3xl mb-2">💪</div>
+                      <p className="text-arabic font-extrabold text-sm">Try again! · حاول مرة أخرى!</p>
+                    </div>
+                  )}
+                  <button
+                    onClick={() => resetProblem(index)}
+                    className="mt-3 text-xs text-muted-foreground hover:text-foreground underline transition-colors"
+                  >
+                    Try again · حاول مرة أخرى
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
